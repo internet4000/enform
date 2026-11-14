@@ -55,7 +55,10 @@ export async function signIn(page: Page, handle: string) {
 	const adding = await page.getByRole('button', {name: t('accounts_add_submit')}).isVisible()
 	await page.getByRole('textbox', {name: t('session_handle_label')}).fill(handle)
 	await page
-		.getByRole('button', {name: adding ? t('accounts_add_submit') : t('session_sign_in')})
+		.getByRole('button', {
+			name: adding ? t('accounts_add_submit') : t('session_sign_in'),
+			exact: true
+		})
 		.click()
 	await page.waitForURL((url) => url.port === String(network.ports.pds))
 	await authorizeOnPds(page, handle)

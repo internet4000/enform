@@ -31,6 +31,26 @@
 	"oauth": {
 		"allowHttp": false
 	},
+	"hosts": {
+		"$comment": "Places that keep atproto accounts, offered at sign-in: sign in there, or create an account there (OAuth prompt=create). Any other server works by its handle. server: its OAuth server; site: where it says who it is.",
+		"list": [
+			{
+				"name": "Bluesky",
+				"server": "https://bsky.social",
+				"site": "https://bsky.app"
+			},
+			{
+				"name": "Blacksky",
+				"server": "https://blacksky.app",
+				"site": "https://blacksky.community"
+			},
+			{
+				"name": "Eurosky",
+				"server": "https://eurosky.social",
+				"site": "https://eurosky.tech"
+			}
+		]
+	},
 	"storage": {
 		"accounts": "enform:accounts",
 		"local": "enform:local",

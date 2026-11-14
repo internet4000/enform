@@ -117,3 +117,54 @@ enform-start-choice > p {
 	margin: 0;
 	color: var(--color-muted);
 }
+
+/* Places that keep accounts: each by name, its server, sign in or create one there */
+enform-sign-in > section {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-xs);
+}
+
+enform-sign-in > section > :is(h3, p) {
+	margin: 0;
+}
+
+enform-sign-in > section > p,
+enform-sign-in > section small {
+	color: var(--color-muted);
+}
+
+enform-sign-in > section > ul {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2xs);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+enform-sign-in > section > ul > li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-2xs) var(--space-s);
+	min-height: var(--row-min-height);
+}
+
+enform-sign-in > section > ul > li > small {
+	flex: 1;
+}
+
+/* Its two ways in, together, after its name when they fit, else under it */
+enform-sign-in > section > ul > li > span {
+	display: flex;
+	gap: var(--space-2xs);
+}
+
+enform-sign-in > section > ul > li > a {
+	display: inline-flex;
+	align-items: center;
+	min-height: var(--row-min-height);
+	min-width: var(--row-min-height);
+	font-weight: 600;
+}

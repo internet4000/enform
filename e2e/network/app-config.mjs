@@ -1,6 +1,6 @@
 /**
  * The app's config (src/lib/config/app.json) pointed at the local network, written where
- * `vite --mode e2e` reads it instead (vite.config.ts). Only services and HTTP change.
+ * `vite --mode e2e` reads it instead (vite.config.ts). Only services, HTTP and hosts change.
  */
 import fs from 'node:fs/promises'
 import path from 'node:path'
@@ -23,7 +23,9 @@ export async function writeAppConfig(endpoints) {
 			handleResolver: endpoints.pds,
 			dnsOverHttps: endpoints.dns
 		},
-		oauth: {...app.oauth, allowHttp: true}
+		oauth: {...app.oauth, allowHttp: true},
+		// Accounts are kept on the local PDS only
+		hosts: {...app.hosts, list: [{name: 'Local', server: endpoints.pds, site: endpoints.pds}]}
 	}
 	await fs.mkdir(path.dirname(E2E_APP_CONFIG), {recursive: true})
 	await fs.writeFile(E2E_APP_CONFIG, JSON.stringify(config, null, '\t') + '\n')

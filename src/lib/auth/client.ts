@@ -64,9 +64,18 @@ export async function initSession(): Promise<{
 	}
 }
 
-/** Redirects to the account's server to sign in with identity only */
-export async function signInRedirect(handle: string, returnTo: string) {
-	await (await oauthClient()).signInRedirect(handle, {scope: BASE_SCOPE, state: returnTo})
+/**
+ * Redirects to the account's server to sign in with identity only: by handle (or DID),
+ * or at a server, where one picks the account, or creates one when `create`
+ */
+export async function signInRedirect(input: string, returnTo: string, create = false) {
+	await (
+		await oauthClient()
+	).signInRedirect(input, {
+		scope: BASE_SCOPE,
+		state: returnTo,
+		...(create ? {prompt: 'create' as const} : {})
+	})
 }
 
 /** An account's stored session, which becomes the last used one */

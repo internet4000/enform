@@ -107,9 +107,12 @@ class Auth {
 		await refreshAll()
 	}
 
-	/** Signs in another account, through its server, with identity only */
-	async addAccount(handle: string, returnTo = location.hash || '#/') {
-		await signInRedirect(handle, returnTo)
+	/**
+	 * Signs in another account, through its server, with identity only: by handle, or at a
+	 * server (`create`: a new account there)
+	 */
+	async addAccount(input: string, returnTo = location.hash || '#/', create = false) {
+		await signInRedirect(input, returnTo, create)
 	}
 
 	/** Signs one account out (the current one by default), then uses another if any */

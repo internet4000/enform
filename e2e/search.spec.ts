@@ -54,7 +54,7 @@ test('nobody yet: a type to make, then the two ways to start, signing in back to
 }) => {
 	await page.goto('/new/test.enform.note')
 	await expect(page.getByRole('button', {name: t('start_device_button')})).toBeVisible()
-	await expect(page.getByRole('button', {name: t('session_sign_in')})).toBeVisible()
+	await expect(page.getByRole('button', {name: t('session_sign_in'), exact: true})).toBeVisible()
 	await page.getByRole('button', {name: t('start_device_button')}).click()
 	await page.waitForURL(creating)
 })
