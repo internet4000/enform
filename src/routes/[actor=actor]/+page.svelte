@@ -10,7 +10,7 @@
 	import type {RepoApp} from '#lib/apps/types'
 	import {matchesWords} from '#lib/records/filters'
 	import AppIcon from '#lib/components/pane/AppIcon.svelte'
-	import EmbedDialog from '#lib/components/app/EmbedDialog.svelte'
+	import ProfileMenu from '#lib/components/ProfileMenu.svelte'
 	import {actorName, appScreenPath, inApp, searchResultsPath} from '#lib/paths'
 
 	let {data} = $props()
@@ -36,7 +36,6 @@
 		)
 			.map((type) => typeLabel(type.nsid))
 			.join(' · ')
-	let embed = $state<EmbedDialog>()
 </script>
 
 <enform-page>
@@ -54,6 +53,9 @@
 					</p>
 					{#if card?.text}<p>{card.text}</p>{/if}
 				</figcaption>
+				{#if !data.repo.local}
+					<ProfileMenu {actor} name={card?.title ?? `@${actor}`} />
+				{/if}
 			</figure>
 		{/await}
 	</enform-person>
@@ -96,14 +98,4 @@
 			{/if}
 		{/await}
 	</section>
-
-	<menu>
-		{#if !data.repo.local}
-			<!-- On any page, all their apps (docs/embed.md) -->
-			<li><button type="button" onclick={() => embed?.open()}>{m.embed_menu()}</button></li>
-		{/if}
-	</menu>
 </enform-page>
-{#if !data.repo.local}
-	<EmbedDialog bind:this={embed} {actor} />
-{/if}

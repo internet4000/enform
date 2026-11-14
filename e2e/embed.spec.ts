@@ -123,7 +123,10 @@ test('without an app, all of theirs, each opened in place', async ({
 
 test("a person's page says how to embed all their apps", async ({page}) => {
 	await page.goto('/@alice.test')
-	await page.getByRole('button', {name: t('embed_menu')}).click()
+	// In the menu beside their name, with sharing their page's link
+	await page.getByRole('button', {name: t('profile_menu', {actor: '@alice.test'})}).click()
+	await expect(page.getByRole('button', {name: t('profile_share_link')})).toBeVisible()
+	await page.getByRole('button', {name: t('profile_share_embed')}).click()
 	const snippet = page.getByRole('dialog', {name: t('embed_title')}).locator('pre')
 	await expect(snippet).toContainText('<enform-embed actor="alice.test">')
 	await expect(snippet).not.toContainText('app="')

@@ -92,7 +92,14 @@ enform-person figure img {
 }
 
 enform-person figcaption {
+	flex: 1;
 	min-width: 0;
+}
+
+/* Sharing their page: its menu at the end of their name's row */
+enform-person figure > button {
+	flex: none;
+	align-self: start;
 }
 
 enform-person figcaption p {
