@@ -372,7 +372,7 @@
 	"about_self_host": "Héberger votre propre copie",
 	"feedback_title": "Donner votre avis",
 	"feedback_intro": "Ce qui marche, ce qui manque, ce qui coince : écrivez-le ici, puis envoyez-le depuis votre propre compte, dans notre salon, sur Bluesky ou en ticket GitHub. Rien ne passe par nous, et la réponse vient là où vous l'avez dit.",
-	"session_handle_placeholder": "alice.bsky.social",
+	"session_handle_placeholder": "example.org",
 	"reader_mode": "Taille du lecteur",
 	"reader_small": "Petit",
 	"reader_docked": "Ancré",
