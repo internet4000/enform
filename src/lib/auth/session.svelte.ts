@@ -148,22 +148,31 @@ class Auth {
 	async authorize(needed: string[]): Promise<OAuthSession> {
 		if (!this.session) throw new Error('Not signed in')
 		const did = this.session.did
-		this.reauthorizing.add(did)
+		this.#reauthorizing.set(did, (this.#reauthorizing.get(did) ?? 0) + 1)
 		try {
 			await this.use(await authorizePopup(did, withScopes(this.scope, needed)))
 		} finally {
 			// The library revokes the replaced session as the new one arrives; its
-			// deletion may be announced a moment after, from the popup's tab
-			setTimeout(() => this.reauthorizing.delete(did), 2000)
+			// deletion may be announced a moment after, from the popup's tab. Counted:
+			// another step-up may start before this one's moment is over
+			setTimeout(() => {
+				const left = (this.#reauthorizing.get(did) ?? 1) - 1
+				if (left > 0) this.#reauthorizing.set(did, left)
+				else this.#reauthorizing.delete(did)
+			}, 2000)
 		}
 		return this.session
 	}
 
 	/**
-	 * Accounts being authorized again (more permissions): the library revokes their
-	 * previous session then, which isn't a sign-out
+	 * Accounts being authorized again (more permissions), with how many step-ups: the
+	 * library revokes their previous session then, which isn't a sign-out
 	 */
-	reauthorizing = new Set<string>()
+	#reauthorizing = new Map<string, number>()
+
+	reauthorizing(did: string): boolean {
+		return this.#reauthorizing.has(did)
+	}
 
 	async authorizeRepo(collection: string, action: RepoAction): Promise<OAuthSession> {
 		return this.authorizeRepos([collection], action)
@@ -192,7 +201,7 @@ class Auth {
 export const auth = new Auth()
 
 onSessionDeleted((did) => {
-	if (!auth.reauthorizing.has(did)) void auth.forget(did)
+	if (!auth.reauthorizing(did)) void auth.forget(did)
 })
 
 /** Restores the last used account at start; resolves with where a sign-in wanted to return to */
