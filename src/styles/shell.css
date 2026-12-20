@@ -179,6 +179,11 @@ enform-app > nav > section {
 	display: none;
 }
 
+/* Your other accounts are the rail's too: on phones, Settings opens with switching */
+enform-app > nav li[data-accounts] {
+	display: none;
+}
+
 enform-app > nav > ul {
 	display: contents;
 }
@@ -361,6 +366,64 @@ enform-app > nav li a > span {
 		padding: 0 var(--space-s);
 		font-size: var(--font-size-m);
 		border-radius: var(--radius);
+	}
+
+	/* Every account on this browser, how many, a menu to switch: as a place of the rail */
+	enform-app > nav li[data-accounts] {
+		display: block;
+	}
+
+	enform-app > nav li[data-accounts] > button {
+		display: flex;
+		gap: var(--space-s);
+		align-items: center;
+		width: 100%;
+		min-height: var(--control-height);
+		padding: 0 var(--space-s);
+		font: inherit;
+		font-size: var(--font-size-m);
+		color: var(--color-muted);
+		text-align: start;
+		background: none;
+		border: 0;
+		border-radius: var(--radius);
+	}
+
+	enform-app > nav li[data-accounts] > button:hover {
+		background: var(--color-surface);
+	}
+
+	enform-app > nav li[data-accounts] > button > small {
+		margin-inline-start: auto;
+		padding: 0 var(--space-xs);
+		font-size: var(--font-size-xs);
+		color: var(--color-text);
+		background: var(--color-surface);
+		border-radius: var(--radius);
+	}
+
+	enform-app > nav li[data-accounts] enform-menu li > button {
+		flex-direction: row;
+		gap: var(--space-s);
+		align-items: center;
+		justify-content: start;
+		font-size: var(--font-size-m);
+	}
+
+	enform-app > nav li[data-accounts] enform-menu li > button > span {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+	}
+
+	enform-app > nav li[data-accounts] enform-menu small {
+		font-size: var(--font-size-xs);
+		color: var(--color-muted);
+	}
+
+	enform-app > nav li[data-accounts] enform-menu button:disabled {
+		opacity: 1;
+		cursor: default;
 	}
 
 	enform-app > nav li a:hover,

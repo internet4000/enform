@@ -10,6 +10,7 @@
 	import {profileAvatar} from '#lib/atproto/profile'
 	import Icon from './Icon.svelte'
 	import PinnedApps from './PinnedApps.svelte'
+	import AccountMenu from './AccountMenu.svelte'
 
 	const places = [
 		{href: inApp('/'), icon: 'home', label: m.nav_home},
@@ -51,6 +52,9 @@
 					{/await}
 					<span>{m.nav_profile()}</span>
 				</a>
+			</li>
+			<li data-accounts>
+				<AccountMenu />
 			</li>
 		{/if}
 		<li>
