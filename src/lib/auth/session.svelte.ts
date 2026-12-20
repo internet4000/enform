@@ -6,6 +6,7 @@ import type {OAuthSession} from '@atproto/oauth-client-browser'
 import {refreshAll} from '$app/navigation'
 import {localIdentity, resolveIdentity, type Identity} from '#lib/atproto/identity'
 import {getProfile, type LocalProfile} from '#lib/local/store'
+import type {Space} from '#lib/atproto/space'
 import app from '#lib/config/app.json' with {type: 'json'}
 import {loadAccounts, nextAccount, saveAccounts, withAccount, withoutAccount} from './accounts'
 import {
@@ -20,7 +21,11 @@ import {
 	actionsFor,
 	allowsBlob,
 	allowsRepo,
+	allowsSpaceRead,
+	allowsSpaceWrite,
+	allowsSpacesSelf,
 	scopeForBlob,
+	scopeForSpace,
 	scopeForRepo,
 	withScopes,
 	type RepoAction
@@ -190,6 +195,36 @@ class Auth {
 			actionsFor(action).map((each) => scopeForRepo(collection, each))
 		)
 		return this.authorize([...new Set(needed)])
+	}
+
+	/** Seeing which spaces you are in, and your own records in them */
+	async authorizeSpacesSelf(): Promise<OAuthSession> {
+		if (this.session && allowsSpacesSelf(this.scope)) return this.session
+		return this.authorize([scopeForSpace('*', 'read_self')])
+	}
+
+	canReadSpace(space: Space): boolean {
+		return allowsSpaceRead(this.scope, space)
+	}
+
+	/** Reading everyone's records in the spaces you are a member of */
+	async authorizeSpaceRead(space: Space): Promise<OAuthSession> {
+		if (this.session && this.canReadSpace(space)) return this.session
+		return this.authorize([scopeForSpace(space.type, 'read')])
+	}
+
+	canWriteSpace(space: Space, collection: string, action: RepoAction): boolean {
+		return actionsFor(action).every((each) => allowsSpaceWrite(this.scope, space, collection, each))
+	}
+
+	/** Writing your own records in a space, for this action */
+	async authorizeSpaceWrite(
+		space: Space,
+		collection: string,
+		action: RepoAction
+	): Promise<OAuthSession> {
+		if (this.session && this.canWriteSpace(space, collection, action)) return this.session
+		return this.authorize(actionsFor(action).map((each) => scopeForSpace(space.type, each)))
 	}
 
 	async authorizeBlob(mime: string): Promise<OAuthSession> {

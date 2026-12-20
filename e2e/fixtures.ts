@@ -35,8 +35,11 @@ export const test = base.extend({
 
 export {expect}
 
-/** The local PDS's OAuth pages: sign in when asked, then authorize */
-export async function authorizeOnPds(page: Page, handle: string) {
+/**
+ * The local PDS's OAuth pages: sign in when asked, then authorize; `trust` when the
+ * permission is one the PDS calls sensitive (every space), which it asks to confirm
+ */
+export async function authorizeOnPds(page: Page, handle: string, trust = false) {
 	const {password} = account(handle)
 	const passwordField = page.getByRole('textbox', {name: 'Password'})
 	const authorize = page.getByRole('button', {name: 'Authorize'})
@@ -45,6 +48,7 @@ export async function authorizeOnPds(page: Page, handle: string) {
 		await passwordField.fill(password)
 		await page.getByRole('button', {name: 'Sign in'}).click()
 	}
+	if (trust) await page.getByRole('checkbox', {name: /I trust this app/}).check()
 	await authorize.click()
 }
 
@@ -69,9 +73,14 @@ export async function signIn(page: Page, handle: string) {
 }
 
 /** Approves a permission step-up, which the app opens in a popup */
-export async function approvePopup(page: Page, handle: string, action: () => Promise<void>) {
+export async function approvePopup(
+	page: Page,
+	handle: string,
+	action: () => Promise<void>,
+	{trust = false} = {}
+) {
 	const [popup] = await Promise.all([page.waitForEvent('popup'), action()])
-	await authorizeOnPds(popup, handle)
+	await authorizeOnPds(popup, handle, trust)
 	await popup.waitForEvent('close')
 }
 

@@ -4,7 +4,11 @@ import {
 	actionsFor,
 	allowsBlob,
 	allowsRepo,
+	allowsSpaceRead,
+	allowsSpaceWrite,
+	allowsSpacesSelf,
 	scopeForBlob,
+	scopeForSpace,
 	scopeForRepo,
 	withScopes
 } from './scopes'
@@ -59,4 +63,35 @@ test('an edit needs create and update, as putRecord is checked by the PDS', () =
 	expect(actionsFor('update')).toEqual(['create', 'update'])
 	expect(actionsFor('create')).toEqual(['create'])
 	expect(actionsFor('delete')).toEqual(['delete'])
+})
+
+const space = {
+	uri: 'at:space/did:plc:alice/com.example.forum/self',
+	authority: 'did:plc:alice',
+	type: 'com.example.forum',
+	key: 'self'
+}
+
+test("spaces: your own, everyone's in them, and writing, each its own permission", () => {
+	const SPACES_SELF_SCOPE = scopeForSpace('*', 'read_self')
+	const SPACES_READ_SCOPE = scopeForSpace(space.type, 'read')
+	expect(SPACES_SELF_SCOPE).toBe('space:*?authority=*&action=read_self')
+	expect(SPACES_READ_SCOPE).toBe('space:*?authority=*&action=read')
+	expect(allowsSpacesSelf('atproto')).toBe(false)
+	expect(allowsSpacesSelf(`atproto ${SPACES_SELF_SCOPE}`)).toBe(true)
+	expect(allowsSpaceRead(`atproto ${SPACES_SELF_SCOPE}`, space)).toBe(false)
+	expect(allowsSpaceRead(`atproto ${SPACES_READ_SCOPE}`, space)).toBe(true)
+	expect(allowsSpacesSelf(`atproto ${SPACES_READ_SCOPE}`)).toBe(true)
+	const create = `atproto ${scopeForSpace(space.type, 'create')}`
+	expect(allowsSpaceWrite(create, space, 'com.example.post', 'create')).toBe(true)
+	expect(allowsSpaceWrite(create, space, 'com.example.post', 'delete')).toBe(false)
+	for (const scope of [SPACES_SELF_SCOPE, SPACES_READ_SCOPE, scopeForSpace(space.type, 'update')]) {
+		expect(DECLARED_SCOPES).toContain(scope)
+	}
+})
+
+test('writing in every space is broad: not carried into the next request', () => {
+	const read = scopeForSpace('*', 'read')
+	const granted = `atproto ${read} ${scopeForSpace('*', 'create')}`
+	expect(withScopes(granted, [])).toBe(`atproto ${read}`)
 })

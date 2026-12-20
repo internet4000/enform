@@ -64,6 +64,11 @@ Larger changes, most useful first. Each names the savoir-faire practice it follo
     would make.
 11. **A lasting local copy** of collections people open often, for reading offline
     (`local-first`), next to the outbox.
+12. **Spaces, further** (docs/spaces.md): started (your spaces, a space's records,
+    yours and its members', creating and deleting yours). Still to do: making a space
+    and choosing its members; editing a record and blobs in a space; a space's records
+    in its app's screens (cards, the reader) like a repo's; space types in the
+    directory, asked for alone rather than with every space's.
 
 ## Found by the example apps
 

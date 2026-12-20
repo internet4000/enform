@@ -10,3 +10,12 @@ test('granted scopes as permissions', () => {
 		{kind: 'blob', accept: ['image/*']}
 	])
 })
+
+test('space scopes as permissions', () => {
+	expect(
+		grants('atproto space:*?authority=*&action=read space:*?authority=*&collection=*&action=create')
+	).toEqual([
+		{kind: 'space', actions: ['read']},
+		{kind: 'space', actions: ['create']}
+	])
+})

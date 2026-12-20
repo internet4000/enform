@@ -1,0 +1,13 @@
+{
+	"lexicon": 1,
+	"id": "test.enform.club",
+	"description": "A club: notes only its members can read, for end-to-end tests",
+	"defs": {
+		"main": {
+			"type": "space",
+			"key": "any",
+			"title": "Club",
+			"collections": ["test.enform.note"]
+		}
+	}
+}

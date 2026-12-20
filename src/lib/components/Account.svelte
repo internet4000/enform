@@ -4,6 +4,7 @@
 	import * as m from '#lib/paraglide/messages.js'
 	import {auth} from '#lib/auth/session.svelte'
 	import {grants} from '#lib/auth/describe'
+	import GrantText from '#lib/components/GrantText.svelte'
 	import {actorName, repoPath} from '#lib/paths'
 	import AccountList from './AccountList.svelte'
 	import SignIn from './SignIn.svelte'
@@ -11,12 +12,6 @@
 	let {returnTo}: {returnTo?: string} = $props()
 
 	let granted = $derived(grants(auth.scope))
-
-	const actionNames: Record<string, () => string> = {
-		create: m.action_create,
-		update: m.action_update,
-		delete: m.action_delete
-	}
 </script>
 
 <enform-account signed-in={!!auth.session || undefined}>
@@ -27,18 +22,7 @@
 		<ul>
 			<li>{m.account_permission_identity()}</li>
 			{#each granted as grant, index (index)}
-				<li>
-					{#if grant.kind === 'repo'}
-						{@const actions = grant.actions.map((a) => actionNames[a]?.() ?? a).join(', ')}
-						{grant.collections.includes('*')
-							? m.account_permission_repo_all({actions})
-							: m.account_permission_repo({actions, collections: grant.collections.join(', ')})}
-					{:else if grant.kind === 'identity'}
-						{m.account_permission_handle()}
-					{:else}
-						{m.account_permission_blob({accept: grant.accept.join(', ')})}
-					{/if}
-				</li>
+				<li><GrantText {grant} /></li>
 			{/each}
 		</ul>
 		<p><small>{m.account_permissions_hint()}</small></p>

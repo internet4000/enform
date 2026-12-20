@@ -23,7 +23,8 @@ Follows https://hwww.gitlab.io/savoir/agents.md (local: ~/src/hwww/savoir). Exce
 
 Read docs/principles.md (atproto rules, writing and permissions), docs/architecture.md
 (data → capabilities → kinds → presenters → descriptions), docs/local-first.md,
-docs/self-host.md (any host, any folder: no instance of ours to trust) and
+docs/self-host.md (any host, any folder: no instance of ours to trust), docs/spaces.md
+(records only their members read, atproto's permissioned data) and
 docs/embed.md (<enform-embed>, a profile's home in an app on any page), docs/examples.md
 (apps made from their types alone) and docs/cli.md (the engine in a terminal).
 Larger work in plan.md.

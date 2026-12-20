@@ -15,6 +15,8 @@ We don't hack the protocol.
 ## Reading
 
 - Repos are public: reads are unauthenticated XRPC calls to the repo's own PDS.
+- Spaces are not (docs/spaces.md): only their members read them, each member's records
+  from their own PDS, with a credential from whose space it is.
 - No backend of ours. Indexers or relays are optional accelerators, never the source of truth.
 
 ## Lexicons
@@ -35,6 +37,9 @@ We don't hack the protocol.
     `src/lib/config/permissions.json`, one collection and action at a time;
   - `repo:*?action=<action>` for any other collection. The app says plainly that
     this covers every collection;
+- Spaces the same, per space type (docs/spaces.md): `space:<type>?authority=*&…` for
+  the types listed, `space:*?authority=*&…` for any other, which servers ask you to
+  trust the app with.
 - Each step-up requests everything already granted plus what's new, since a new
   authorization replaces the session's scope.
 - Records are written only to the signed-in user's repo, never with

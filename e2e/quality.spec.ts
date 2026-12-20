@@ -25,5 +25,6 @@ qualityTests([
 		open: loaded('/@alice.test/apps/enform.test?type=test.enform.note'),
 		touch: 44
 	},
-	{name: 'data', open: loaded('/data/@alice.test'), touch: 44}
+	{name: 'data', open: loaded('/data/@alice.test'), touch: 44},
+	{name: 'spaces', open: loaded('/spaces'), touch: 44}
 ])

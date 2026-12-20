@@ -1,5 +1,5 @@
 {
-	"$comment": "Collections enform declares in its OAuth client metadata, so writing to them asks for exactly that collection and action. Other collections can only be authorized for all collections at once (repo:*), as the authorization server accepts only declared scopes.",
+	"$comment": "Collections enform declares in its OAuth client metadata, so writing to them asks for exactly that collection and action. Other collections can only be authorized for all collections at once (repo:*), as the authorization server accepts only declared scopes. Space types the same: those in `spaces` are asked for alone (in any space of theirs), any other with every space's (space:*), which servers show as sensitive.",
 	"collections": [
 		"app.bsky.feed.post",
 		"app.bsky.feed.like",
@@ -19,5 +19,6 @@
 		"com.lpepfinder.profile",
 		"xyz.statusphere.status"
 	],
+	"spaces": [],
 	"blobs": ["image/*", "video/*", "audio/*", "*/*"]
 }

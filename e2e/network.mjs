@@ -1,9 +1,10 @@
 /**
- * A local atproto network for end-to-end tests (Node 22+, not Bun: the PDS uses
+ * A local atproto network for end-to-end tests (Node 24+, not Bun: the PDS uses
  * better-sqlite3). @atproto/dev-env runs a PLC directory (in memory) and a PDS (SQLite
  * in a temp directory, OAuth with its sign-in pages over http://localhost), plus a
  * DNS-over-HTTPS answerer for `_atproto` and `_lexicon` TXT lookups. It then creates
- * the accounts in e2e/network.json and publishes the lexicons in e2e/lexicons/, writes
+ * the accounts in e2e/network.json, publishes the lexicons in e2e/lexicons/ and makes
+ * the spaces in e2e/network.json (with a note from each member), writes
  * the endpoints and the app's e2e config to e2e/.network/, and runs until stopped.
  *
  * LOG_ENABLED=true shows the PDS's logs.
@@ -48,12 +49,55 @@ for (const {authority, publisher} of config.lexicons) {
 	authorities[authority] = dids[publisher]
 }
 
+/** A procedure on the local PDS, as the account last logged in */
+async function call(nsid, input) {
+	const res = await fetch(new URL(`/xrpc/${nsid}`, network.pds.url), {
+		method: 'POST',
+		headers: {
+			'content-type': 'application/json',
+			authorization: `Bearer ${agent.session.accessJwt}`
+		},
+		body: JSON.stringify(input)
+	})
+	const body = await res.json().catch(() => ({}))
+	if (!res.ok) throw new Error(`${nsid}: ${res.status} ${JSON.stringify(body)}`)
+	return body
+}
+
+/** @type {Record<string, string>} space name → its address */
+const spaces = {}
+for (const {name, authority, type, members, notes} of config.spaces) {
+	const owner = config.accounts.find((a) => a.handle === authority)
+	await agent.login({identifier: owner.handle, password: owner.password})
+	const {space} = await call('com.atproto.space.createSpace', {
+		spaceType: type,
+		skey: name,
+		policy: {$type: 'com.atproto.memberspace.policy'}
+	})
+	await call('com.atproto.memberspace.putMembers', {
+		space,
+		members: members.map((handle) => ({did: dids[handle], read: true, write: true}))
+	})
+	for (const {by, text} of notes) {
+		const writer = config.accounts.find((a) => a.handle === by)
+		await agent.login({identifier: writer.handle, password: writer.password})
+		await call('com.atproto.space.createRecord', {
+			space,
+			repo: dids[by],
+			collection: 'test.enform.note',
+			record: {$type: 'test.enform.note', text, createdAt: new Date().toISOString()}
+		})
+	}
+	spaces[name] = space
+}
+
 const endpoints = {
 	plc: network.plc.url,
 	pds: network.pds.url,
 	dns: `http://localhost:${ports.dns}/dns-query`,
 	dids,
-	authorities
+	authorities,
+	spaces
 }
 await writeAppConfig(endpoints)
 await writeEndpoints(endpoints)

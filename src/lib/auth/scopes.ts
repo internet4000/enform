@@ -4,9 +4,12 @@
  *
  * An authorization server accepts only scopes the client metadata declares, as exact
  * strings. So collections listed in config/permissions.json are authorized one
- * collection and action at a time, any other collection with `repo:*` for that action.
+ * collection and action at a time, any other collection with `repo:*` for that action;
+ * the same for space types.
  */
 import {ScopePermissions} from '@atproto/oauth-scopes'
+import type {NsidString, SpaceRefString} from '@atproto/syntax'
+import type {Space} from '#lib/atproto/space'
 import permissions from '#lib/config/permissions.json' with {type: 'json'}
 
 export type RepoAction = 'create' | 'update' | 'delete'
@@ -20,6 +23,25 @@ export const repoScope = (collection: string, action: RepoAction) =>
 
 export const blobScope = (accept: string) => `blob:${accept}`
 
+export type SpaceAction = 'read_self' | 'read' | RepoAction
+
+/** Space types asked for alone (none yet: an empty list types as never[]) */
+const SPACE_TYPES: string[] = permissions.spaces
+
+const SPACE_ACTIONS: SpaceAction[] = ['read_self', 'read', ...ACTIONS]
+
+/**
+ * Spaces (docs/spaces.md), of a type in any space it's in, or of every type (`*`):
+ * seeing which you are in and your own records in them (`read_self`), reading the
+ * others' records in those you are a member of (`read`), writing your own (any
+ * collection the type lists, one action at a time). Types listed in
+ * config/permissions.json are asked for alone; any other, with every type's.
+ */
+export const spaceScope = (type: string, action: SpaceAction) =>
+	action === 'read' || action === 'read_self'
+		? `space:${type}?authority=*&action=${action}`
+		: `space:${type}?authority=*&collection=*&action=${action}`
+
 /** Every scope enform may ask for, as its client metadata declares them */
 export const DECLARED_SCOPES: string[] = [
 	BASE_SCOPE,
@@ -27,7 +49,10 @@ export const DECLARED_SCOPES: string[] = [
 	...permissions.collections.flatMap((collection) =>
 		ACTIONS.map((action) => repoScope(collection, action))
 	),
-	...permissions.blobs.map(blobScope)
+	...permissions.blobs.map(blobScope),
+	...['*', ...SPACE_TYPES].flatMap((type) =>
+		SPACE_ACTIONS.map((action) => spaceScope(type, action))
+	)
 ]
 
 /**
@@ -44,6 +69,43 @@ export function allowsRepo(granted: string | undefined, collection: string, acti
 
 export function allowsBlob(granted: string | undefined, mime: string) {
 	return new ScopePermissions(granted).allowsBlob({mime})
+}
+
+const spaceTarget = (space: Space) => space.uri as SpaceRefString
+
+/** Whether a space type can be authorized alone */
+export function isDeclaredSpace(type: string): boolean {
+	return SPACE_TYPES.includes(type)
+}
+
+/** The declared scope that allows this in a space of this type: its own, else every type's */
+export function scopeForSpace(type: string, action: SpaceAction): string {
+	return spaceScope(isDeclaredSpace(type) ? type : '*', action)
+}
+
+/** Whether the session lists your spaces and reads your own records in them */
+export function allowsSpacesSelf(granted: string | undefined) {
+	return new ScopePermissions(granted).allowsSpace(
+		{spaceType: '*', authority: '*', skey: '*'},
+		{action: 'read_self'}
+	)
+}
+
+/** Whether the session reads everyone's records in this space */
+export function allowsSpaceRead(granted: string | undefined, space: Space) {
+	return new ScopePermissions(granted).allowsSpace(spaceTarget(space), {action: 'read'})
+}
+
+export function allowsSpaceWrite(
+	granted: string | undefined,
+	space: Space,
+	collection: string,
+	action: RepoAction
+) {
+	return new ScopePermissions(granted).allowsSpace(spaceTarget(space), {
+		action,
+		collection: collection as NsidString
+	})
 }
 
 /** Whether writing to this collection can be authorized for it alone */
@@ -66,7 +128,10 @@ export function scopeForBlob(mime: string): string {
 }
 
 /** A permission over every collection or every file type, given for one action only */
-export const isBroad = (scope: string) => scope.startsWith('repo:*') || scope === blobScope('*/*')
+export const isBroad = (scope: string) =>
+	scope.startsWith('repo:*') ||
+	scope === blobScope('*/*') ||
+	ACTIONS.some((action) => scope === spaceScope('*', action))
 
 /**
  * The scope to request so that `needed` is allowed too. A new authorization replaces

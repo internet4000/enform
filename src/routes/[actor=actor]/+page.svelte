@@ -98,4 +98,11 @@
 			{/if}
 		{/await}
 	</section>
+
+	{#if owner && !data.repo.local}
+		<section aria-labelledby="spaces">
+			<h2 id="spaces">{m.person_spaces()}</h2>
+			<p><a href={inApp('/spaces')}>{m.person_spaces_link()}</a></p>
+		</section>
+	{/if}
 </enform-page>
