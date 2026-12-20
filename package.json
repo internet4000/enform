@@ -23,14 +23,16 @@
 		"#lib/*": "./src/lib/*"
 	},
 	"dependencies": {
-		"@atproto/common-web": "^0.5.17",
-		"@atproto/lex-cbor": "^0.1.9",
-		"@atproto/lex-json": "^0.1.9",
-		"@atproto/lexicon": "^0.7.19",
-		"@atproto/oauth-client-browser": "^0.5.14",
-		"@atproto/oauth-scopes": "^0.5.14",
-		"@atproto/oauth-types": "^0.7.7",
-		"@atproto/syntax": "^0.7.7",
+		"@atproto/common-web": "^0.5.23",
+		"@atproto/crypto": "^0.5.9",
+		"@atproto/lex-cbor": "^0.1.13",
+		"@atproto/lex-json": "^0.2.1",
+		"@atproto/lexicon": "^0.7.25",
+		"@atproto/oauth-client-browser": "^0.6.1",
+		"@atproto/oauth-scopes": "^0.6.0",
+		"@atproto/oauth-types": "^0.9.1",
+		"@atproto/space": "^0.1.2",
+		"@atproto/syntax": "^0.8.0",
 		"@inlang/paraglide-js": "^2.29.3",
 		"maplibre-gl": "^5.9.0",
 		"media-now": "^2.2.3",
@@ -39,7 +41,7 @@
 		"youtube-video-element": "^1.9.1"
 	},
 	"devDependencies": {
-		"@atproto/dev-env": "^0.7.5",
+		"@atproto/dev-env": "^0.10.2",
 		"@axe-core/playwright": "^4.14.0",
 		"@playwright/test": "1.65.0",
 		"@sveltejs/adapter-static": "^4.0.1",

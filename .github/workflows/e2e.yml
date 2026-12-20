@@ -21,7 +21,7 @@ jobs:
       # The network runs on Node (the PDS's SQLite is a Node addon, built at install)
       - uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version: 24
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - run: bunx playwright install --with-deps chromium

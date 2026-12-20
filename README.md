@@ -26,7 +26,7 @@ writes run headless without real accounts, and offline.
 
 ```sh
 bun run test:e2e     # starts the network and the app, runs e2e/*.spec.ts
-bun run e2e:network  # or only the network, to try by hand (Node 22+)
+bun run e2e:network  # or only the network, to try by hand (Node 24+)
 ```
 
 - `e2e/network.mjs` runs `@atproto/dev-env`: a PLC directory (in memory) and a PDS
