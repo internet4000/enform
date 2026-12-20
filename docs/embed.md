@@ -11,15 +11,16 @@ read-only: each record links to its page in enform, where its owner can edit it.
 
 In enform, it is ready to copy: on a profile's screen in an app, its menu (⋯) › Embed
 this profile (in that app); on a person's page, Embed this profile, at its end (all
-their apps). It loads the embed's current version from npm, and on another public
-instance than enform.internet4000.com, names it (`enform`), so its links come back there.
+their apps). It loads the embed's current version from npm and names the instance it
+was copied from (`enform`), so its links come back there.
 
 - `actor`: whose profile, a handle or a DID.
 - `app` (optional): the app, by its domain (`4000.radio`, `tangled.org`, `bsky.app`);
   without it, all of theirs.
 - `enform` (optional): the enform instance its links go to. By default, the one it was
-  built with (`https://enform.internet4000.com/`, or your `ORIGIN` and `BASE_PATH`,
-  docs/self-host.md).
+  built with (its `ORIGIN` and `BASE_PATH`, docs/self-host.md; on npm, the
+  internet4000/enform repository's GitHub Pages), else the folder it was loaded from.
+  enform's code names no address of its own.
 
 ## Where to load it from
 

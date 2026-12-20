@@ -3,7 +3,7 @@
 `<enform-embed>`: someone's profile in an [atproto](https://atproto.com) app, on any web
 page. The app, whose profile it is, a shelf per type of record their repo has there,
 and a reader to read or play them; each record links to its page in
-[enform](https://enform.internet4000.com). Read-only, from the repo's own PDS, in the
+[enform](https://github.com/internet4000/enform). Read-only, from the repo's own PDS, in the
 visitor's browser: no server, no account.
 
 ```html
@@ -14,8 +14,8 @@ visitor's browser: no server, no account.
 - `actor`: whose profile, a handle or a DID.
 - `app` (optional): the app, by its domain (`4000.radio`, `tangled.org`, `bsky.app`);
   without it, all their apps, each opening in place.
-- `enform` (optional): the enform instance its links go to (default:
-  `https://enform.internet4000.com/`).
+- `enform` (optional): the enform instance its links go to (default: the one this
+  package was published with, the internet4000/enform repository's GitHub Pages).
 
 One ES module, its dependencies and media players in it. From npm
 (`npm install @internet4000/enform`, then `import '@internet4000/enform'`), a CDN, or a

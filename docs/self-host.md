@@ -9,8 +9,8 @@ their own copy, so nobody has to trust ours.
     bun install
     ORIGIN=https://example.org BASE_PATH=/enform bun run build
 
-- `ORIGIN`: where the instance is served (default: `https://` + `domain` in
-  `src/lib/config/app.json`).
+- `ORIGIN`: where the instance is served. enform names no address of its own: without
+  one, it is built for this computer (`http://127.0.0.1:4173`, `bun run preview`).
 - `BASE_PATH`: the folder it lives in, if not the domain's root (default: none).
 
 Upload `dist/` to any static host. It contains:

@@ -21,8 +21,10 @@ const e2eConfig = {
 /**
  * Where an instance is served, set when building it (docs/self-host.md): its origin and
  * the folder it lives in, if any. They make its address, and so its OAuth client ID.
+ * enform names no address of its own: built without one, it is this computer's (vite
+ * preview's), and a deploy sets its own (GitHub Pages does, from its settings).
  */
-const ORIGIN = process.env.ORIGIN || `https://${app.domain}`
+const ORIGIN = (process.env.ORIGIN || 'http://127.0.0.1:4173').replace(/\/$/, '')
 const BASE_PATH = (process.env.BASE_PATH ?? '').replace(/\/$/, '') as '' | `/${string}`
 
 /**

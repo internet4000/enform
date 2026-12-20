@@ -6,16 +6,19 @@
 import {fileURLToPath} from 'node:url'
 import {defineConfig} from 'vite'
 import {svelte, vitePreprocess} from '@sveltejs/vite-plugin-svelte'
-import app from './src/lib/config/app.json' with {type: 'json'}
 
 const here = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 
-/** The instance it links to, as the app's build names itself (docs/self-host.md) */
-const ORIGIN = process.env.ORIGIN || `https://${app.domain}`
+/**
+ * The instance it links to by default, as the app's build names itself
+ * (docs/self-host.md): only when built with an ORIGIN; else, at run time, the folder it
+ * was loaded from (an instance serves it next to its app)
+ */
+const ORIGIN = (process.env.ORIGIN ?? '').replace(/\/$/, '')
 const BASE_PATH = (process.env.BASE_PATH ?? '').replace(/\/$/, '')
 
 export default defineConfig(({mode}) => ({
-	define: {__ENFORM__: JSON.stringify(`${ORIGIN}${BASE_PATH}/`)},
+	define: {__ENFORM__: JSON.stringify(ORIGIN ? `${ORIGIN}${BASE_PATH}/` : '')},
 	resolve: {
 		alias: [
 			// `--mode e2e`: pointed at the local test network, as the app's e2e build is

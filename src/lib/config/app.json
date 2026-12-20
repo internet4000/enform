@@ -6,7 +6,6 @@
 		"matrix": "#enform:matrix.org",
 		"bluesky": "#enform"
 	},
-	"domain": "enform.internet4000.com",
 	"namespace": "com.internet4000.enform",
 	"services": {
 		"plcDirectory": "https://plc.directory",
